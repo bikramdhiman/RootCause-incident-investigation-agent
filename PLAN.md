@@ -80,10 +80,10 @@ rootcause/
 
 ## Day 2: Telemetry stack
 **Do today**
-- [ ] Add `infra/start-telemetry.ps1` to start Prometheus, Loki (with Promtail or an OTel Collector), Jaeger and Alertmanager natively
-- [ ] Have Prometheus scrape the TicketingSystem services and send their logs to Loki
-- [ ] Write alert rules for booking p99 latency, error rate per service, and DB pool saturation
-- [ ] Point the Alertmanager webhook at a stub that logs the payload
+- [x] Add `infra/start-telemetry.ps1` to start Prometheus, Loki (with Alloy), Jaeger and Alertmanager natively
+- [x] Have Prometheus scrape the TicketingSystem services and send their logs to Loki
+- [x] Write alert rules for p99 latency, error rate and saturation (requests in flight; there is no DB pool metric yet)
+- [x] Point the Alertmanager webhook at a stub that logs the payload
 
 **Learn**
 - The RED method (Rate, Errors, Duration) for services, and the USE method (Utilization, Saturation, Errors) for resources

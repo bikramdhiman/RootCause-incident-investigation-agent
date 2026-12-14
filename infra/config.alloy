@@ -1,0 +1,47 @@
+// Log shipper: follow the service log files and send each line to Loki.
+// Only `service` and `level` become labels. Loki indexes labels, so a label with many values (a trace id,
+// a reservation id) would create a stream per value. Those stay in the line and are searched with filters.
+
+// Without this, Alloy started with no window thinks it is a Windows service and tries to use the
+// Event Log, which needs administrator rights.
+logging {
+  destination = "stderr"
+}
+
+local.file_match "services" {
+  path_targets = [{ "__path__" = sys.env("ROOTCAUSE_LOG_GLOB") }]
+  sync_period  = "5s"
+}
+
+loki.source.file "services" {
+  targets    = local.file_match.services.targets
+  forward_to = [loki.process.services.receiver]
+}
+
+loki.process "services" {
+  forward_to = [loki.write.local.receiver]
+
+  // .../booking.log -> service="booking"
+  stage.regex {
+    source     = "filename"
+    expression = "(?P<service>[a-z-]+)\\.log$"
+  }
+
+  stage.json {
+    expressions = { level = "LogLevel" }
+  }
+
+  stage.labels {
+    values = { service = "", level = "" }
+  }
+
+  stage.label_drop {
+    values = ["filename"]
+  }
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://127.0.0.1:3100/loki/api/v1/push"
+  }
+}

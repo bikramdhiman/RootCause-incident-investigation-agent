@@ -1,0 +1,40 @@
+# Alerts are written on symptoms a user would feel, not on causes. Finding the cause is the agent's job,
+# so no rule may give it away (there is deliberately no "Redis is slow" alert).
+groups:
+  - name: ticketing
+    rules:
+      - alert: ServiceDown
+        expr: up{job="ticketing"} == 0
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.service }} is not answering"
+
+      # Duration (the D in RED). Probes are excluded so /health does not hide slow real requests.
+      - alert: HighLatency
+        expr: |
+          histogram_quantile(0.99, sum by (service, le) (
+            rate(http_server_request_duration_seconds_bucket{http_route!~"/health|/metrics"}[1m]))) > 2
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.service }} p99 latency is above 2s"
+
+      # Errors. Only 5xx counts: a 409 "seat taken" is a normal answer during an on-sale.
+      - alert: HighErrorRate
+        expr: |
+          sum by (service) (rate(http_server_request_duration_seconds_count{http_response_status_code=~"5.."}[1m]))
+            / sum by (service) (rate(http_server_request_duration_seconds_count[1m])) > 0.05
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "More than 5% of {{ $labels.service }} requests are failing"
+
+      # Saturation: requests piling up inside a service. Stands in for a connection-pool metric,
+      # which TicketingSystem does not export yet.
+      - alert: HighSaturation
+        expr: sum by (service) (http_server_active_requests) > 50
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.service }} has more than 50 requests in flight"

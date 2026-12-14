@@ -8,7 +8,8 @@ It is developed against [TicketingSystem](https://github.com/bikramdhiman/Ticket
 microservices platform instrumented with OpenTelemetry, where failures are injected so the agent can be
 scored against known causes.
 
-**Status:** Day 1 of 20. Project setup only. See [PLAN.md](PLAN.md) for the build plan and
+**Status:** Day 2 of 20. Project setup and the telemetry stack (metrics, logs, traces, alerts); no AI yet.
+To run the stack, see [the Day 2 note](docs/learning/02-telemetry.md). See [PLAN.md](PLAN.md) for the build plan and
 [docs/learning](docs/learning) for one note per day. This README only claims what is built.
 
 ## Run

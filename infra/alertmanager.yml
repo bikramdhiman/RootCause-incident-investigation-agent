@@ -1,0 +1,13 @@
+# Groups alerts and posts them to RootCause. Today a stub receives them; Day 19 replaces it with the API.
+route:
+  receiver: rootcause
+  group_by: [alertname, service]
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 4h
+
+receivers:
+  - name: rootcause
+    webhook_configs:
+      - url: http://127.0.0.1:8000/api/v1/alerts
+        send_resolved: true

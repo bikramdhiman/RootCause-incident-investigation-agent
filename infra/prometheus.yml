@@ -1,0 +1,28 @@
+# Metrics: scrape every TicketingSystem service, evaluate alerts.yml, send firing alerts to Alertmanager.
+global:
+  scrape_interval: 5s      # short, so an injected failure shows up within seconds
+  evaluation_interval: 5s
+
+rule_files:
+  - alerts.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['127.0.0.1:9093']
+
+scrape_configs:
+  - job_name: ticketing
+    static_configs:
+      - targets: ['127.0.0.1:5000']
+        labels: {service: gateway}
+      - targets: ['127.0.0.1:5002']
+        labels: {service: event-catalog}
+      - targets: ['127.0.0.1:5003']
+        labels: {service: booking}
+      - targets: ['127.0.0.1:5004']
+        labels: {service: payment}
+      - targets: ['127.0.0.1:5005']
+        labels: {service: notification}
+      - targets: ['127.0.0.1:5006']
+        labels: {service: fake-psp}
